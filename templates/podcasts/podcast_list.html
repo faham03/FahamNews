@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tous les Podcasts - FahamNEWS{% endblock %}
+
+{% block content %}
+<!-- HEADER PAGE -->
+<section class="page-header podcast-header">
+    <div class="container">
+        <h1 class="page-title">🎙️ Nos Podcasts</h1>
+        <p class="page-subtitle">Écoutez, apprenez et découvrez avec nos créateurs de contenu audio</p>
+    </div>
+</section>
+
+<!-- LISTE DES SÉRIES PODCAST -->
+<section class="section">
+    <div class="container">
+        {% if series_list %}
+        <div class="podcasts-grid-large">
+            {% for series in series_list %}
+            <div class="podcast-series-card">
+                <a href="{% url 'blog:podcast_series_detail' series.slug %}" class="podcast-cover-link">
+                    {% if series.cover_image %}
+                    <div class="podcast-cover-large">
+                        <img src="{{ series.cover_image.url }}" alt="{{ series.title }}">
+                        <div class="podcast-overlay">
+                            <button class="play-button-large">▶️</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                </a>
+                
+                <div class="podcast-series-info">
+                    <!-- Type -->
+                    <span class="podcast-type-badge">
+                        {% if series.podcast_type == 'audio' %}🎧 Audio
+                        {% else %}📹 Vidéo{% endif %}
+                    </span>
+
+                    <!-- Titre -->
+                    <h2 class="podcast-series-title">
+                        <a href="{% url 'blog:podcast_series_detail' series.slug %}">{{ series.title }}</a>
+                    </h2>
+
+                    <!-- Podcaster -->
+                    <div class="podcaster-info">
+                        <span class="podcaster-label">Par</span>
+                        <strong>{{ series.podcaster.username }}</strong>
+                    </div>
+
+                    <!-- Description -->
+                    <p class="podcast-description">{{ series.description|truncatewords:25 }}</p>
+
+                    <!-- Stats -->
+                    <div class="podcast-stats-detail">
+                        <span>📻 {{ series.episode_count }} épisode{{ series.episode_count|pluralize }}</span>
+                        <span>🎧 {{ series.total_plays }} écoute{{ series.total_plays|pluralize }}</span>
+                        <span>⭐ {{ series.average_rating|floatformat:1 }}/5</span>
+                    </div>
+
+                    <!-- Catégorie -->
+                    {% if series.category %}
+                    <div class="podcast-category">
+                        {{ series.category.icon }} {{ series.category.name }}
+                    </div>
+                    {% endif %}
+
+                    <!-- CTA -->
+                    <a href="{% url 'blog:podcast_series_detail' series.slug %}" class="btn btn-primary btn-block">
+                        Voir les épisodes
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-content">
+            <p>😔 Aucune série podcast pour le moment.</p>
+            <p>Nos podcasters préparent du contenu incroyable !</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

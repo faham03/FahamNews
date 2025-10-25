@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Politique de confidentialité - FahamNEWS{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">🔒 Confidentialité</h1>
+    </div>
+</section>
+<section class="section">
+    <div class="container container-narrow">
+        <div class="content-page">
+            <h2>Protection de vos données</h2>
+            <p>FahamNEWS s'engage à protéger votre vie privée.</p>
+
+            <h2>Données collectées</h2>
+            <ul>
+                <li>Email (pour la newsletter)</li>
+                <li>Données de navigation (cookies techniques)</li>
+            </ul>
+
+            <h2>Vos droits</h2>
+            <p>Vous pouvez à tout moment demander l'accès, la modification ou la suppression de vos données.</p>
+            <p><a href="{% url 'contact' %}">Nous contacter</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

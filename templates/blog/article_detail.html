@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ post.title }} - FahamNEWS{% endblock %}
+{% block description %}{{ post.excerpt|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<!-- ARTICLE HEADER -->
+<article class="article-detail">
+    <header class="article-header">
+        <div class="container container-narrow">
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="{% url 'home' %}">Accueil</a>
+                <span>→</span>
+                <a href="{% url 'blog:article_list' %}">Articles</a>
+                <span>→</span>
+                <span>{{ post.category.name }}</span>
+            </nav>
+
+            <!-- Catégorie -->
+            <div class="article-category-badge">
+                {{ post.category.icon }} {{ post.category.name }}
+            </div>
+
+            <!-- Titre -->
+            <h1 class="article-detail-title">{{ post.title }}</h1>
+
+            <!-- Meta -->
+            <div class="article-detail-meta">
+                <div class="author-info">
+                    <div class="author-avatar">
+                        {% if post.author.avatar %}
+                        <img src="{{ post.author.avatar.url }}" alt="{{ post.author.username }}">
+                        {% else %}
+                        <div class="avatar-placeholder">{{ post.author.username|first|upper }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="author-details">
+                        <strong>{{ post.author.get_full_name|default:post.author.username }}</strong>
+                        <span class="author-role">{{ post.author.get_role_display }}</span>
+                    </div>
+                </div>
+                
+                <div class="article-stats-header">
+                    <span>📅 {{ post.published_at|date:"d M Y" }}</span>
+                    <span>⏱️ {{ post.get_reading_time }}</span>
+                    <span>👁️ {{ post.views }} vues</span>
+                </div>
+            </div>
+
+            <!-- Image à la une -->
+            {% if post.featured_image %}
+            <div class="featured-image">
+                <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+            </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- CONTENU ARTICLE -->
+    <div class="article-body">
+        <div class="container container-narrow">
+            <!-- Extrait gratuit (300 premiers mots) -->
+            <div class="article-content">
+                {{ post.excerpt|safe }}
+            </div>
+
+            {% if post.is_long %}
+            <!-- PUBLICITÉ 30 SECONDES (Articles longs) -->
+            <div class="ad-gate" id="adGate">
+                <div class="ad-gate-content">
+                    <h3>📺 Regardez cette publicité pour continuer la lecture</h3>
+                    <p>Cette publicité nous aide à vous offrir du contenu gratuit de qualité.</p>
+                    
+                    <div class="ad-video-container">
+                        <div class="ad-placeholder">
+                            <p>🎬 Vidéo publicitaire (30 secondes)</p>
+                            <p class="ad-timer">Temps restant : <span id="adTimer">30</span>s</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-large" id="continueReading" disabled>
+                        Continuer la lecture
+                    </button>
+                </div>
+            </div>
+
+            <!-- Suite du contenu (masqué initialement) -->
+            <div class="article-content-locked" id="lockedContent">
+            {% else %}
+            <!-- Contenu complet si article court -->
+            <div class="article-content">
+            {% endif %}
+                {{ post.content|safe }}
+            </div>
+
+            <!-- Médias associés (Vidéos, liens) -->
+            {% if post.media.all %}
+            <div class="article-media">
+                <h3>🎥 Médias associés</h3>
+                <div class="media-grid">
+                    {% for media in post.media.all %}
+                    <div class="media-item">
+                        <h4>{{ media.get_media_type_display }}: {{ media.title }}</h4>
+                        {% if media.embed_code %}
+                        <div class="media-embed">{{ media.embed_code|safe }}</div>
+                        {% else %}
+                        <a href="{{ media.url }}" target="_blank" class="btn btn-secondary">
+                            Voir sur {{ media.get_media_type_display }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Liens d'affiliation -->
+            {% if post.affiliate_links.all %}
+            <div class="affiliate-section">
+                <h3>🛒 Produits recommandés</h3>
+                <div class="affiliate-grid">
+                    {% for link in post.affiliate_links.all %}
+                    <div class="affiliate-card">
+                        {% if link.image %}
+                        <img src="{{ link.image.url }}" alt="{{ link.title }}">
+                        {% endif %}
+                        <h4>{{ link.title }}</h4>
+                        <p>{{ link.description }}</p>
+                        <a href="{{ link.url }}" target="_blank" class="btn btn-accent">
+                            {{ link.button_text }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Réactions -->
+            <div class="reactions-section">
+                <h3>Votre réaction ?</h3>
+                <div class="reactions">
+                    <button class="reaction-btn" data-reaction="love">❤️ Love</button>
+                    <button class="reaction-btn" data-reaction="wow">😮 Wow</button>
+                    <button class="reaction-btn" data-reaction="haha">😂 Haha</button>
+                    <button class="reaction-btn" data-reaction="sad">😢 Sad</button>
+                    <button class="reaction-btn" data-reaction="angry">😡 Angry</button>
+                </div>
+            </div>
+
+            <!-- Partage -->
+            <div class="share-section">
+                <h3>📢 Partager cet article</h3>
+                <div class="share-buttons">
+                    <button class="share-btn facebook">📘 Facebook</button>
+                    <button class="share-btn twitter">🐦 Twitter</button>
+                    <button class="share-btn whatsapp">💬 WhatsApp</button>
+                    <button class="share-btn linkedin">💼 LinkedIn</button>
+                    <button class="share-btn copy">🔗 Copier le lien</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARTICLES SIMILAIRES -->
+    {% if related_posts %}
+    <section class="related-posts">
+        <div class="container">
+            <h2 class="section-title">📚 Articles similaires</h2>
+            <div class="articles-grid">
+                {% for related in related_posts %}
+                <article class="article-card">
+                    {% if related.featured_image %}
+                    <div class="article-image">
+                        <img src="{{ related.featured_image.url }}" alt="{{ related.title }}">
+                        <span class="article-category">{{ related.category.icon }} {{ related.category.name }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="article-content">
+                        <h3 class="article-title">
+                            <a href="{% url 'blog:article_detail' related.slug %}">{{ related.title }}</a>
+                        </h3>
+                        <p class="article-excerpt">{{ related.excerpt|truncatewords:20 }}</p>
+                        <a href="{% url 'blog:article_detail' related.slug %}" class="read-more">
+                            Lire →
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</article>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Simulateur de publicité 30 secondes
+document.addEventListener('DOMContentLoaded', function() {
+    const adGate = document.getElementById('adGate');
+    const lockedContent = document.getElementById('lockedContent');
+    const continueBtn = document.getElementById('continueReading');
+    const timerDisplay = document.getElementById('adTimer');
+    
+    if (adGate && lockedContent) {
+        let timeLeft = 30;
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                continueBtn.disabled = false;
+                continueBtn.textContent = '✅ Continuer la lecture';
+            }
+        }, 1000);
+        
+        continueBtn.addEventListener('click', () => {
+            adGate.style.display = 'none';
+            lockedContent.classList.remove('article-content-locked');
+            lockedContent.classList.add('article-content');
+            
+            // Smooth scroll vers le contenu
+            lockedContent.scrollIntoView({ behavior: 'smooth' });
+        });
+    }
+});
+</script>
+{% endblock %}

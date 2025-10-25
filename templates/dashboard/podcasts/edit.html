@@ -1,0 +1,175 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Modifier: {{ episode.title }}{% endblock %}
+{% block page_title %}✏️ Modifier l'épisode{% endblock %}
+
+{% block content %}
+<div class="dashboard-form">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #e5e7eb;">
+        <div>
+            <h2 style="margin: 0;">{{ episode.title }}</h2>
+            <p style="margin: 0.5rem 0 0 0; color: #64748b;">
+                {{ episode.series.name }} • Épisode {{ episode.episode_number }} • {{ episode.plays }} écoutes
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'blog:podcast_episode_detail' episode.slug %}" 
+               class="btn btn-secondary" 
+               target="_blank">
+                👁️ Prévisualiser
+            </a>
+            <form method="POST" 
+                action="{% url 'dashboard:podcast_delete' episode.id %}" 
+                style="display: inline;"
+                onsubmit="return confirm('⚠️ ATTENTION !\n\nVoulez-vous vraiment supprimer cet épisode ?\n\n📝 {{ episode.title }}\n🎙️ {{ episode.series.name }}\n\n⚠️ Cette action est IRRÉVERSIBLE.\nLes fichiers audio/vidéo seront supprimés définitivement.\n\nConfirmer la suppression ?');">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: #ef4444; color: white;">
+                    🗑️ Supprimer
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Informations -->
+        <div class="form-section">
+            <h3>📋 Informations</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="title">Titre *</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="form-control" 
+                    value="{{ episode.title }}"
+                    required
+                >
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group-dashboard">
+                    <label for="episode_number">Numéro *</label>
+                    <input 
+                        type="number" 
+                        id="episode_number" 
+                        name="episode_number" 
+                        class="form-control" 
+                        value="{{ episode.episode_number }}"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group-dashboard">
+                    <label for="season_number">Saison</label>
+                    <input 
+                        type="number" 
+                        id="season_number" 
+                        name="season_number" 
+                        class="form-control" 
+                        value="{{ episode.season_number }}"
+                    >
+                </div>
+                
+                <div class="form-group-dashboard">
+                    <label for="status">Statut *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="draft" {% if episode.status == 'draft' %}selected{% endif %}>Brouillon</option>
+                        <option value="pending" {% if episode.status == 'pending' %}selected{% endif %}>En attente</option>
+                        <option value="published" {% if episode.status == 'published' %}selected{% endif %}>Publié</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="description">Description *</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    class="form-control" 
+                    rows="5"
+                    required
+                >{{ episode.description }}</textarea>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="show_notes">Notes</label>
+                <textarea 
+                    id="show_notes" 
+                    name="show_notes" 
+                    class="form-control" 
+                    rows="8"
+                >{{ episode.show_notes }}</textarea>
+            </div>
+        </div>
+        
+        <!-- Fichiers -->
+        <div class="form-section">
+            <h3>🎵 Fichiers</h3>
+            
+            {% if episode.audio_file %}
+            <div style="margin-bottom: 1rem;">
+                <p style="font-size: 0.875rem; color: #64748b;">Fichier audio actuel:</p>
+                <audio controls style="width: 100%; max-width: 500px;">
+                    <source src="{{ episode.audio_file.url }}" type="audio/mpeg">
+                </audio>
+            </div>
+            {% endif %}
+            
+            <div class="form-group-dashboard">
+                <label for="audio_file">Changer le fichier audio</label>
+                <input 
+                    type="file" 
+                    id="audio_file" 
+                    name="audio_file" 
+                    class="form-control" 
+                    accept="audio/*"
+                >
+            </div>
+            
+            {% if episode.thumbnail %}
+            <div style="margin-bottom: 1rem;">
+                <p style="font-size: 0.875rem; color: #64748b;">Image actuelle:</p>
+                <img src="{{ episode.thumbnail.url }}" 
+                     alt="{{ episode.title }}" 
+                     style="max-width: 300px; border-radius: 0.5rem;">
+            </div>
+            {% endif %}
+            
+            <div class="form-group-dashboard">
+                <label for="thumbnail">Changer l'image</label>
+                <input 
+                    type="file" 
+                    id="thumbnail" 
+                    name="thumbnail" 
+                    class="form-control" 
+                    accept="image/*"
+                >
+            </div>
+        </div>
+        
+        <!-- Métadonnées -->
+        <div class="form-section">
+            <h3>🏷️ Métadonnées</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="keywords">Mots-clés</label>
+                <input 
+                    type="text" 
+                    id="keywords" 
+                    name="keywords" 
+                    class="form-control" 
+                    value="{{ episode.keywords }}"
+                >
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+            <a href="{% url 'dashboard:podcasts_list' %}" class="btn btn-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">✓ Enregistrer</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

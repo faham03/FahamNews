@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}L'équipe - FahamNEWS{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">👥 L'Équipe FahamNEWS</h1>
+    </div>
+</section>
+<section class="section">
+    <div class="container">
+        <p class="text-center">Notre équipe passionnée travaille chaque jour pour vous offrir le meilleur contenu.</p>
+        <p class="text-center" style="margin-top: 2rem;">
+            <a href="{% url 'contact' %}" class="btn btn-primary">Nous contacter</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

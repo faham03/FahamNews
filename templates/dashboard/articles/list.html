@@ -1,0 +1,139 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Mes Articles{% endblock %}
+{% block page_title %}Mes Articles{% endblock %}
+
+{% block content %}
+<!-- Statistiques Rapides -->
+<div class="dashboard-grid" style="margin-bottom: 2rem;">
+    <div class="stat-card">
+        <div class="stat-card-value">{{ stats.total }}</div>
+        <div class="stat-card-label">Total</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-value">{{ stats.published }}</div>
+        <div class="stat-card-label">Publiés</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-value">{{ stats.draft }}</div>
+        <div class="stat-card-label">Brouillons</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-value">{{ stats.pending }}</div>
+        <div class="stat-card-label">En attente</div>
+    </div>
+</div>
+
+<!-- Filtres et Recherche -->
+<div class="dashboard-table-container" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+    <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group-dashboard" style="margin: 0; flex: 1; min-width: 200px;">
+            <label>Recherche</label>
+            <input type="text" name="search" class="form-control" placeholder="Titre ou contenu..." value="{{ search_query }}">
+        </div>
+        
+        <div class="form-group-dashboard" style="margin: 0; min-width: 150px;">
+            <label>Statut</label>
+            <select name="status" class="form-control">
+                <option value="">Tous</option>
+                <option value="published" {% if current_status == 'published' %}selected{% endif %}>Publié</option>
+                <option value="draft" {% if current_status == 'draft' %}selected{% endif %}>Brouillon</option>
+                <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>En attente</option>
+            </select>
+        </div>
+        
+        <div class="form-group-dashboard" style="margin: 0; min-width: 150px;">
+            <label>Catégorie</label>
+            <select name="category" class="form-control">
+                <option value="">Toutes</option>
+                {% for category in categories %}
+                <option value="{{ category.slug }}" {% if current_category == category.slug %}selected{% endif %}>
+                    {{ category.icon }} {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+        <a href="{% url 'dashboard:articles_list' %}" class="btn btn-secondary">Réinitialiser</a>
+    </form>
+</div>
+
+<!-- Table des Articles -->
+<div class="dashboard-table-container">
+    <div class="table-header">
+        <h2>📝 Tous les articles</h2>
+        <a href="{% url 'dashboard:article_create' %}" class="btn btn-primary">
+            ➕ Nouvel article
+        </a>
+    </div>
+
+    {% if articles %}
+    <table class="dashboard-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Catégorie</th>
+                <th>Statut</th>
+                <th>Vues</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for article in articles %}
+            <tr>
+                <td>
+                    <strong>{{ article.title|truncatewords:10 }}</strong>
+                    {% if article.is_featured %}
+                    <span style="color: #f59e0b;">⭐</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span style="display: flex; align-items: center; gap: 0.25rem;">
+                        {{ article.category.icon }} {{ article.category.name }}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-badge {{ article.status }}">
+                        {% if article.status == 'published' %}✓ Publié
+                        {% elif article.status == 'draft' %}✎ Brouillon
+                        {% elif article.status == 'pending' %}⏳ En attente
+                        {% else %}{{ article.get_status_display }}
+                        {% endif %}
+                    </span>
+                </td>
+                <td>👁️ {{ article.views }}</td>
+                <td>{{ article.created_at|date:"d M Y" }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'blog:article_detail' article.slug %}" 
+                           class="btn-icon" 
+                           title="Voir" 
+                           target="_blank">👁️</a>
+                        <a href="{% url 'dashboard:article_edit' article.id %}" 
+                           class="btn-icon" 
+                           title="Modifier">✏️</a>
+                        <form method="POST" 
+                              action="{% url 'dashboard:article_delete' article.id %}" 
+                              style="display: inline;"
+                              onsubmit="return confirm('Supprimer cet article ?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-icon" title="Supprimer" style="color: #ef4444;">🗑️</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding: 3rem; text-align: center; color: #64748b;">
+        <p>Aucun article trouvé.</p>
+        <a href="{% url 'dashboard:article_create' %}" class="btn btn-primary" style="margin-top: 1rem;">
+            ➕ Créer mon premier article
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

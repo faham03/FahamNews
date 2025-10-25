@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Recherche : {{ query }} - FahamNEWS{% endblock %}
+
+{% block content %}
+<!-- HEADER RECHERCHE -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">🔍 Résultats de recherche</h1>
+        <p class="page-subtitle">Recherche pour : <strong>"{{ query }}"</strong></p>
+    </div>
+</section>
+
+<!-- FORMULAIRE DE RECHERCHE -->
+<section class="section">
+    <div class="container">
+        <form method="GET" action="{% url 'search' %}" class="search-form-main">
+            <div class="search-input-group">
+                <input 
+                    type="text" 
+                    name="q" 
+                    value="{{ query }}"
+                    placeholder="Rechercher des articles, podcasts..." 
+                    class="search-input"
+                    autofocus
+                >
+                <button type="submit" class="btn btn-primary">
+                    🔍 Rechercher
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- RÉSULTATS -->
+<section class="section">
+    <div class="container">
+        <!-- Onglets Articles/Podcasts -->
+        <div class="search-tabs">
+            <button class="tab-btn active" data-tab="articles">
+                📝 Articles ({{ articles.count }})
+            </button>
+            <button class="tab-btn" data-tab="podcasts">
+                🎙️ Podcasts ({{ podcast_series.count }})
+            </button>
+        </div>
+
+        <!-- ARTICLES -->
+        <div class="tab-content active" id="articles-tab">
+            {% if articles %}
+            <div class="search-results-count">
+                <p>{{ articles.count }} article{{ articles.count|pluralize }} trouvé{{ articles.count|pluralize }}</p>
+            </div>
+            <div class="articles-grid">
+                {% for post in articles %}
+                <article class="article-card">
+                    {% if post.featured_image %}
+                    <div class="article-image">
+                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+                        <span class="article-category">{{ post.category.icon }} {{ post.category.name }}</span>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="article-content">
+                        <div class="article-meta">
+                            <span class="author">✍️ {{ post.author.username }}</span>
+                            <span class="date">📅 {{ post.published_at|date:"d M Y" }}</span>
+                        </div>
+                        
+                        <h3 class="article-title">
+                            <a href="{% url 'blog:article_detail' post.slug %}">{{ post.title }}</a>
+                        </h3>
+                        
+                        <p class="article-excerpt">{{ post.excerpt|truncatewords:25 }}</p>
+                        
+                        <div class="article-footer">
+                            <div class="article-stats">
+                                <span>👁️ {{ post.views }}</span>
+                                <span>💬 {{ post.comments.count }}</span>
+                            </div>
+                            <a href="{% url 'blog:article_detail' post.slug %}" class="read-more">
+                                Lire →
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results">
+                <p>😔 Aucun article trouvé pour "{{ query }}"</p>
+                <p>Essayez avec d'autres mots-clés</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- PODCASTS -->
+        <div class="tab-content" id="podcasts-tab">
+            {% if podcast_series %}
+            <div class="search-results-count">
+                <p>{{ podcast_series.count }} série{{ podcast_series.count|pluralize }} trouvée{{ podcast_series.count|pluralize }}</p>
+            </div>
+            <div class="podcasts-grid">
+                {% for series in podcast_series %}
+                <div class="podcast-card">
+                    {% if series.cover_image %}
+                    <div class="podcast-cover">
+                        <img src="{{ series.cover_image.url }}" alt="{{ series.title }}">
+                        <div class="podcast-overlay">
+                            <button class="play-button">▶️</button>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="podcast-info">
+                        <h3 class="podcast-title">
+                            <a href="{% url 'blog:podcast_series_detail' series.slug %}">{{ series.title }}</a>
+                        </h3>
+                        <p class="podcast-host">Par {{ series.podcaster.username }}</p>
+                        <div class="podcast-stats">
+                            <span>🎧 {{ series.total_plays }}</span>
+                            <span>⭐ {{ series.average_rating|floatformat:1 }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-results">
+                <p>😔 Aucun podcast trouvé pour "{{ query }}"</p>
+                <p>Essayez avec d'autres mots-clés</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Gestion des onglets
+document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const tabName = this.dataset.tab;
+        
+        // Retirer active de tous
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        // Activer le bon
+        this.classList.add('active');
+        document.getElementById(tabName + '-tab').classList.add('active');
+    });
+});
+</script>
+{% endblock %}

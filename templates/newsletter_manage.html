@@ -1,0 +1,363 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Gestion Newsletter - FahamNEWS{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">📧 Gestion de la Newsletter</h1>
+        <p class="page-subtitle">Gérez vos abonnés et envoyez des emails</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <!-- Statistiques -->
+        <div class="newsletter-stats">
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #2563eb, #3b82f6);">
+                    👥
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value">{{ total_subscribers }}</div>
+                    <div class="stat-card-label">Abonnés totaux</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                    ✅
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value">{{ active_subscribers }}</div>
+                    <div class="stat-card-label">Actifs</div>
+                </div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                    📅
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value">{{ new_this_month }}</div>
+                    <div class="stat-card-label">Ce mois-ci</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions rapides -->
+        <div class="newsletter-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('sendEmailModal').style.display='block'">
+                📧 Envoyer un email
+            </button>
+            <button class="btn btn-secondary" onclick="exportSubscribers()">
+                📥 Exporter la liste
+            </button>
+        </div>
+        
+        <!-- Liste des abonnés -->
+        <div class="newsletter-list">
+            <div class="list-header">
+                <h2>📋 Liste des abonnés</h2>
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchSubscribers" 
+                        placeholder="Rechercher un email..."
+                        onkeyup="filterSubscribers()"
+                    >
+                </div>
+            </div>
+            
+            <table class="subscribers-table">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Date d'inscription</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="subscribersTableBody">
+                    {% for subscriber in subscribers %}
+                    <tr data-email="{{ subscriber.email }}">
+                        <td>
+                            <strong>{{ subscriber.email }}</strong>
+                        </td>
+                        <td>{{ subscriber.subscribed_at|date:"d M Y à H:i" }}</td>
+                        <td>
+                            {% if subscriber.is_active %}
+                            <span class="status-badge active">✓ Actif</span>
+                            {% else %}
+                            <span class="status-badge inactive">✗ Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if subscriber.is_active %}
+                                <form method="POST" action="{% url 'newsletter_toggle' subscriber.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-small btn-secondary" title="Désactiver">
+                                        🔕
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="POST" action="{% url 'newsletter_toggle' subscriber.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-small btn-primary" title="Activer">
+                                        🔔
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                <form method="POST" action="{% url 'newsletter_delete' subscriber.id %}" style="display: inline;" onsubmit="return confirm('Supprimer cet abonné ?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-small btn-danger" title="Supprimer">
+                                        🗑️
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            Aucun abonné pour le moment
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Modal Envoi Email -->
+<div id="sendEmailModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>📧 Envoyer un email à tous les abonnés</h2>
+            <span class="close" onclick="document.getElementById('sendEmailModal').style.display='none'">&times;</span>
+        </div>
+        
+        <form method="POST" action="{% url 'newsletter_send' %}">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="subject">Sujet *</label>
+                <input 
+                    type="text" 
+                    id="subject" 
+                    name="subject" 
+                    class="form-input" 
+                    placeholder="Ex: Nouvelle édition de FahamNEWS"
+                    required
+                >
+            </div>
+            
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea 
+                    id="message" 
+                    name="message" 
+                    class="form-input" 
+                    rows="10"
+                    placeholder="Votre message ici..."
+                    required
+                ></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="document.getElementById('sendEmailModal').style.display='none'">
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    📨 Envoyer à {{ active_subscribers }} abonnés
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function filterSubscribers() {
+    const input = document.getElementById('searchSubscribers');
+    const filter = input.value.toLowerCase();
+    const tbody = document.getElementById('subscribersTableBody');
+    const rows = tbody.getElementsByTagName('tr');
+    
+    for (let i = 0; i < rows.length; i++) {
+        const email = rows[i].getAttribute('data-email');
+        if (email && email.toLowerCase().includes(filter)) {
+            rows[i].style.display = '';
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+}
+
+function exportSubscribers() {
+    window.location.href = '{% url "newsletter_export" %}';
+}
+</script>
+
+<style>
+.newsletter-stats {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.stat-card-icon {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.stat-card-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.stat-card-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.newsletter-actions {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+}
+
+.newsletter-list {
+    background: white;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.search-box input {
+    padding: 0.5rem 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.5rem;
+    width: 300px;
+}
+
+.subscribers-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.subscribers-table th {
+    text-align: left;
+    padding: 0.75rem;
+    border-bottom: 2px solid #e5e7eb;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.subscribers-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.status-badge.active {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.status-badge.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-small {
+    padding: 0.5rem;
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: white;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 5% auto;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    width: 90%;
+    max-width: 600px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.close {
+    font-size: 2rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.close:hover {
+    color: var(--text-primary);
+}
+</style>
+{% endblock %}

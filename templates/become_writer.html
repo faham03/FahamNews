@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Devenir rédacteur - FahamNEWS{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">✍️ Devenir Rédacteur</h1>
+        <p class="page-subtitle">Partagez votre passion et votre expertise</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container container-narrow">
+        <div class="content-page">
+            <h2>Pourquoi écrire pour FahamNEWS ?</h2>
+            <ul>
+                <li>📢 Touchez des milliers de lecteurs</li>
+                <li>🎯 Partagez votre expertise</li>
+                <li>🤝 Rejoignez une communauté passionnée</li>
+                <li>💡 Développez votre portfolio</li>
+            </ul>
+            <p style="margin-top: 2rem;">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-large">
+                    Postuler maintenant
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

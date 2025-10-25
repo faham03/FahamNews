@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tous les Articles - FahamNEWS{% endblock %}
+
+{% block content %}
+<!-- HEADER PAGE -->
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">📝 Tous les Articles</h1>
+        <p class="page-subtitle">Découvrez nos histoires, conseils, découvertes et actualités</p>
+    </div>
+</section>
+
+<!-- FILTRES (Future Feature) -->
+<section class="filters-section">
+    <div class="container">
+        <div class="filters">
+            <button class="filter-btn active">Tous</button>
+            <button class="filter-btn">📖 Histoires</button>
+            <button class="filter-btn">💡 Conseils</button>
+            <button class="filter-btn">🔬 Découvertes</button>
+            <button class="filter-btn">📅 Événements</button>
+            <button class="filter-btn">📰 Actualités</button>
+        </div>
+    </div>
+</section>
+
+<!-- LISTE DES ARTICLES -->
+<section class="section">
+    <div class="container">
+        {% if page_obj.object_list %}
+        <div class="articles-grid">
+            {% for post in page_obj %}
+            <article class="article-card">
+                {% if post.featured_image %}
+                <div class="article-image">
+                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+                    <span class="article-category">{{ post.category.icon }} {{ post.category.name }}</span>
+                    {% if post.is_featured %}
+                    <span class="featured-badge">⭐ Épinglé</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="article-content">
+                    <div class="article-meta">
+                        <span class="author">✍️ {{ post.author.username }}</span>
+                        <span class="date">📅 {{ post.published_at|date:"d M Y" }}</span>
+                        <span class="reading-time">⏱️ {{ post.get_reading_time }}</span>
+                    </div>
+                    
+                    <h3 class="article-title">
+                        <a href="{% url 'blog:article_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    
+                    <p class="article-excerpt">{{ post.excerpt|truncatewords:30 }}</p>
+                    
+                    <div class="article-footer">
+                        <div class="article-stats">
+                            <span>👁️ {{ post.views }}</span>
+                            <span>💬 {{ post.comments.count }}</span>
+                            {% if post.is_long %}
+                            <span class="long-read-badge">📖 Lecture longue</span>
+                            {% endif %}
+                        </div>
+                        <a href="{% url 'blog:article_detail' post.slug %}" class="read-more">
+                            Lire la suite →
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <!-- PAGINATION -->
+        {% if page_obj.has_other_pages %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+            <a href="?page=1" class="pagination-btn">⏮️ Première</a>
+            <a href="?page={{ page_obj.previous_page_number }}" class="pagination-btn">← Précédent</a>
+            {% endif %}
+            
+            <span class="pagination-info">
+                Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+            </span>
+            
+            {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="pagination-btn">Suivant →</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" class="pagination-btn">Dernière ⏭️</a>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="no-content">
+            <p>😔 Aucun article pour le moment.</p>
+            <p>Revenez bientôt pour découvrir nos nouveaux contenus !</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

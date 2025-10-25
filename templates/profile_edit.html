@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Modifier mon profil - FahamNEWS{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">⚙️ Modifier mon profil</h1>
+        <p class="page-subtitle">Personnalisez vos informations</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="profile-edit-container">
+            <form method="POST" enctype="multipart/form-data" class="profile-edit-form">
+                {% csrf_token %}
+                
+                <!-- Avatar -->
+                <div class="form-section">
+                    <h3>📸 Photo de profil</h3>
+                    
+                    <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 1.5rem;">
+                        <div class="profile-avatar">
+                            {% if user.avatar %}
+                            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" id="avatarPreview">
+                            {% else %}
+                            <div class="avatar-placeholder" id="avatarPlaceholder">
+                                {{ user.username|first|upper }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div>
+                            <label for="avatar" class="btn btn-secondary" style="cursor: pointer; margin: 0;">
+                                📷 Changer la photo
+                            </label>
+                            <input 
+                                type="file" 
+                                id="avatar" 
+                                name="avatar" 
+                                accept="image/*" 
+                                style="display: none;"
+                                onchange="previewAvatar(this)"
+                            >
+                            <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">
+                                JPG, PNG ou GIF - Max 2MB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Informations personnelles -->
+                <div class="form-section">
+                    <h3>👤 Informations personnelles</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="username">Nom d'utilisateur</label>
+                            <input 
+                                type="text" 
+                                id="username" 
+                                name="username" 
+                                class="form-input" 
+                                value="{{ user.username }}"
+                                readonly
+                                style="background: #f3f4f6; cursor: not-allowed;"
+                            >
+                            <small style="color: var(--text-secondary);">Le nom d'utilisateur ne peut pas être modifié</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input 
+                                type="email" 
+                                id="email" 
+                                name="email" 
+                                class="form-input" 
+                                value="{{ user.email }}"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name">Prénom</label>
+                            <input 
+                                type="text" 
+                                id="first_name" 
+                                name="first_name" 
+                                class="form-input" 
+                                value="{{ user.first_name }}"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="last_name">Nom</label>
+                            <input 
+                                type="text" 
+                                id="last_name" 
+                                name="last_name" 
+                                class="form-input" 
+                                value="{{ user.last_name }}"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bio">Biographie</label>
+                        <textarea 
+                            id="bio" 
+                            name="bio" 
+                            class="form-input" 
+                            rows="4"
+                            placeholder="Parlez-nous de vous..."
+                        >{{ user.bio }}</textarea>
+                    </div>
+                </div>
+                
+                <!-- Réseaux sociaux -->
+                <div class="form-section">
+                    <h3>🌐 Réseaux sociaux</h3>
+                    
+                    <div class="form-group">
+                        <label for="website">🌍 Site web</label>
+                        <input 
+                            type="url" 
+                            id="website" 
+                            name="website" 
+                            class="form-input" 
+                            value="{{ user.website }}"
+                            placeholder="https://mon-site.com"
+                        >
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="twitter">🐦 Twitter</label>
+                            <input 
+                                type="text" 
+                                id="twitter" 
+                                name="twitter" 
+                                class="form-input" 
+                                value="{{ user.twitter }}"
+                                placeholder="@username"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="linkedin">💼 LinkedIn</label>
+                            <input 
+                                type="text" 
+                                id="linkedin" 
+                                name="linkedin" 
+                                class="form-input" 
+                                value="{{ user.linkedin }}"
+                                placeholder="username"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="github">💻 GitHub</label>
+                            <input 
+                                type="text" 
+                                id="github" 
+                                name="github" 
+                                class="form-input" 
+                                value="{{ user.github }}"
+                                placeholder="username"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="instagram">📸 Instagram</label>
+                            <input 
+                                type="text" 
+                                id="instagram" 
+                                name="instagram" 
+                                class="form-input" 
+                                value="{{ user.instagram }}"
+                                placeholder="@username"
+                            >
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Changer le mot de passe -->
+                <div class="form-section">
+                    <h3>🔒 Changer le mot de passe</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        Laissez vide si vous ne souhaitez pas changer votre mot de passe
+                    </p>
+                    
+                    <div class="form-group">
+                        <label for="current_password">Mot de passe actuel</label>
+                        <input 
+                            type="password" 
+                            id="current_password" 
+                            name="current_password" 
+                            class="form-input" 
+                            placeholder="Votre mot de passe actuel"
+                        >
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="new_password">Nouveau mot de passe</label>
+                            <input 
+                                type="password" 
+                                id="new_password" 
+                                name="new_password" 
+                                class="form-input" 
+                                placeholder="Nouveau mot de passe"
+                                minlength="8"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirm_password">Confirmer le mot de passe</label>
+                            <input 
+                                type="password" 
+                                id="confirm_password" 
+                                name="confirm_password" 
+                                class="form-input" 
+                                placeholder="Confirmer le mot de passe"
+                            >
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Boutons -->
+                <div class="form-actions">
+                    <a href="{% url 'profile' %}" class="btn btn-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary">✓ Enregistrer les modifications</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+function previewAvatar(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            const preview = document.getElementById('avatarPreview');
+            const placeholder = document.getElementById('avatarPlaceholder');
+            
+            if (preview) {
+                preview.src = e.target.result;
+            } else if (placeholder) {
+                placeholder.outerHTML = '<img src="' + e.target.result + '" alt="Avatar" id="avatarPreview">';
+            }
+        }
+        
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+</script>
+{% endblock %}

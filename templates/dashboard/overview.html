@@ -1,0 +1,134 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Vue d'ensemble{% endblock %}
+{% block page_title %}Vue d'ensemble{% endblock %}
+
+{% block content %}
+<!-- Stats Cards -->
+<div class="dashboard-grid">
+    <!-- Articles -->
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.articles_count }}</div>
+                <div class="stat-card-label">Articles</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #2563eb, #3b82f6);">
+                📝
+            </div>
+        </div>
+        <div class="stat-card-trend trend-up">
+            ↗️ {{ stats.articles_published_this_month }} ce mois
+        </div>
+    </div>
+
+    <!-- Podcasts -->
+    {% if user.is_podcaster or user.is_admin %}
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.podcasts_count }}</div>
+                <div class="stat-card-label">Épisodes</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #8b5cf6, #a855f7);">
+                🎙️
+            </div>
+        </div>
+        <div class="stat-card-trend trend-up">
+            ↗️ {{ stats.podcasts_this_month }} ce mois
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Vues Totales -->
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.total_views|default:0 }}</div>
+                <div class="stat-card-label">Vues totales</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                👁️
+            </div>
+        </div>
+        <div class="stat-card-trend trend-up">
+            ↗️ {{ stats.views_this_week }} cette semaine
+        </div>
+    </div>
+
+    <!-- Points -->
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ user.points }}</div>
+                <div class="stat-card-label">Mes points</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                🏆
+            </div>
+        </div>
+        <div class="stat-card-trend trend-up">
+            ↗️ +{{ stats.points_this_week }} cette semaine
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div style="margin-top: 2rem;">
+    <div class="dashboard-table-container">
+        <div class="table-header">
+            <h2>📋 Activité récente</h2>
+            {% if user.is_redacteur or user.is_admin %}
+            <a href="{% url 'dashboard:article_create' %}" class="btn btn-primary">
+                ➕ Nouvel article
+            </a>
+            {% endif %}
+        </div>
+
+        {% if recent_articles %}
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Statut</th>
+                    <th>Vues</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for article in recent_articles %}
+                <tr>
+                    <td>
+                        <strong>{{ article.title|truncatewords:8 }}</strong>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ article.status }}">
+                            {{ article.get_status_display }}
+                        </span>
+                    </td>
+                    <td>👁️ {{ article.views }}</td>
+                    <td>{{ article.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'blog:article_detail' article.slug %}" class="btn-icon" title="Voir">👁️</a>
+                            <a href="{% url 'dashboard:article_edit' article.id %}" class="btn-icon" title="Modifier">✏️</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding: 3rem; text-align: center; color: #64748b;">
+            <p>Aucun article pour le moment.</p>
+            {% if user.is_redacteur or user.is_admin %}
+            <a href="{% url 'dashboard:article_create' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                Créer mon premier article
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

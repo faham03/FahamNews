@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Favoris - FahamNEWS{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">⭐ Mes Favoris</h1>
+        <p class="page-subtitle">Articles sauvegardés pour plus tard</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if favorites %}
+        <div class="articles-grid">
+            {% for favorite in favorites %}
+            {% with post=favorite.post %}
+            <article class="article-card">
+                {% if post.featured_image %}
+                <div class="article-image">
+                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+                    <span class="article-category">{{ post.category.icon }} {{ post.category.name }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="article-content">
+                    <div class="article-meta">
+                        <span class="author">✍️ {{ post.author.username }}</span>
+                        <span class="date">📅 {{ post.published_at|date:"d M Y" }}</span>
+                    </div>
+                    
+                    <h3 class="article-title">
+                        <a href="{% url 'blog:article_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    
+                    <p class="article-excerpt">{{ post.excerpt|truncatewords:25 }}</p>
+                    
+                    <div class="article-footer">
+                        <button class="btn btn-secondary btn-sm remove-favorite" data-post-id="{{ post.id }}">
+                            ❌ Retirer des favoris
+                        </button>
+                        <a href="{% url 'blog:article_detail' post.slug %}" class="read-more">
+                            Lire →
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endwith %}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-content">
+            <p>😔 Vous n'avez aucun article en favoris</p>
+            <a href="{% url 'blog:article_list' %}" class="btn btn-primary">
+                Parcourir les articles
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

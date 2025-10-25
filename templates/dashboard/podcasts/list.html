@@ -1,0 +1,65 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Mes Podcasts{% endblock %}
+{% block page_title %}🎙️ Mes Podcasts{% endblock %}
+
+{% block content %}
+<div class="dashboard-table-container">
+    <div class="table-header">
+        <h2>🎙️ Tous les épisodes</h2>
+        <a href="{% url 'dashboard:podcast_create' %}" class="btn btn-primary">
+            ➕ Nouvel épisode
+        </a>
+    </div>
+
+    {% if episodes %}
+    <table class="dashboard-table">
+        <thead>
+            <tr>
+                <th>Titre</th>
+                <th>Série</th>
+                <th>Statut</th>
+                <th>Écoutes</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for episode in episodes %}
+            <tr>
+                <td>
+                    <strong>{{ episode.title|truncatewords:10 }}</strong>
+                </td>
+                <td>{{ episode.series.name }}</td>
+                <td>
+                    <span class="status-badge {{ episode.status }}">
+                        {{ episode.get_status_display }}
+                    </span>
+                </td>
+                <td>🎧 {{ episode.plays }}</td>
+                <td>{{ episode.published_at|date:"d M Y"|default:"-" }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'blog:podcast_episode_detail' episode.slug %}" 
+                           class="btn-icon" 
+                           title="Voir" 
+                           target="_blank">👁️</a>
+                        <a href="{% url 'dashboard:podcast_edit' episode.id %}" 
+                           class="btn-icon" 
+                           title="Modifier">✏️</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding: 3rem; text-align: center; color: #64748b;">
+        <p>Aucun épisode pour le moment.</p>
+        <a href="{% url 'dashboard:podcast_create' %}" class="btn btn-primary" style="margin-top: 1rem;">
+            ➕ Créer mon premier épisode
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

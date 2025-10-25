@@ -1,0 +1,56 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Modération{% endblock %}
+{% block page_title %}🔍 Modération des commentaires{% endblock %}
+
+{% block content %}
+<div class="dashboard-table-container">
+    <div class="table-header">
+        <h2>💬 Commentaires en attente</h2>
+    </div>
+
+    {% if pending_comments %}
+    <table class="dashboard-table">
+        <thead>
+            <tr>
+                <th>Auteur</th>
+                <th>Commentaire</th>
+                <th>Article</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for comment in pending_comments %}
+            <tr>
+                <td>
+                    <strong>{{ comment.author.username }}</strong>
+                </td>
+                <td>
+                    <p style="max-width: 400px;">{{ comment.content|truncatewords:20 }}</p>
+                </td>
+                <td>{{ comment.post.title|truncatewords:8 }}</td>
+                <td>{{ comment.created_at|date:"d M Y H:i" }}</td>
+                <td>
+                    <div class="action-buttons">
+                        <form method="POST" action="{% url 'dashboard:approve_comment' comment.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm">✓ Approuver</button>
+                        </form>
+                        <form method="POST" action="{% url 'dashboard:reject_comment' comment.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn" style="background: #ef4444; color: white;">✗ Rejeter</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="padding: 3rem; text-align: center; color: #64748b;">
+        <p>✅ Aucun commentaire en attente de modération.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

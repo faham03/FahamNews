@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FahamNEWS - Magazine Africain d'Innovation et Culture by Faham Group{% endblock %}
+
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Bienvenue sur FahamNEWS</h1>
+            <p class="hero-company">Une initiative de Faham Group</p>
+            <p class="hero-subtitle">
+                Découvrez l'Afrique qui innove, crée et inspire. 
+                Articles, podcasts et découvertes quotidiennes.
+            </p>
+            <div class="hero-actions">
+                <a href="{% url 'blog:article_list' %}" class="btn btn-primary btn-large">
+                    Explorer les articles
+                </a>
+                <a href="{% url 'blog:podcast_list' %}" class="btn btn-secondary btn-large">
+                    Écouter les podcasts
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- DERNIERS ARTICLES -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">📝 Derniers Articles</h2>
+            <a href="{% url 'blog:article_list' %}" class="view-all">Voir tout →</a>
+        </div>
+
+        <div class="articles-grid">
+            {% for post in latest_posts %}
+            <article class="article-card">
+                {% if post.featured_image %}
+                <div class="article-image">
+                    <img src="{{ post.featured_image.url }}" alt="{{ post.title }}">
+                    <span class="article-category">{{ post.category.icon }} {{ post.category.name }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="article-content">
+                    <div class="article-meta">
+                        <span class="author">✍️ {{ post.author.username }}</span>
+                        <span class="date">📅 {{ post.published_at|date:"d M Y" }}</span>
+                        <span class="reading-time">⏱️ {{ post.get_reading_time }}</span>
+                    </div>
+                    
+                    <h3 class="article-title">
+                        <a href="{% url 'blog:article_detail' post.slug %}">{{ post.title }}</a>
+                    </h3>
+                    
+                    <p class="article-excerpt">{{ post.excerpt|truncatewords:30 }}</p>
+                    
+                    <div class="article-footer">
+                        <div class="article-stats">
+                            <span>👁️ {{ post.views }}</span>
+                            <span>💬 {{ post.comments.count }}</span>
+                        </div>
+                        <a href="{% url 'blog:article_detail' post.slug %}" class="read-more">
+                            Lire la suite →
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <p class="no-content">Aucun article pour le moment. Revenez bientôt !</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- PODCASTS POPULAIRES -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">🎙️ Podcasts Populaires</h2>
+            <a href="{% url 'blog:podcast_list' %}" class="view-all">Voir tout →</a>
+        </div>
+
+        <div class="podcasts-grid">
+            {% for series in popular_podcasts %}
+            <div class="podcast-card">
+                {% if series.cover_image %}
+                <div class="podcast-cover">
+                    <img src="{{ series.cover_image.url }}" alt="{{ series.title }}">
+                    <div class="podcast-overlay">
+                        <button class="play-button">▶️</button>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="podcast-info">
+                    <h3 class="podcast-title">
+                        <a href="{% url 'blog:podcast_series_detail' series.slug %}">{{ series.title }}</a>
+                    </h3>
+                    <p class="podcast-host">Par {{ series.podcaster.username }}</p>
+                    <div class="podcast-stats">
+                        <span>🎧 {{ series.total_plays }} écoutes</span>
+                        <span>⭐ {{ series.average_rating|floatformat:1 }}</span>
+                    </div>
+                    <p class="podcast-description">{{ series.description|truncatewords:15 }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-content">Aucun podcast pour le moment. Revenez bientôt !</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CATÉGORIES -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📂 Explorer par Catégorie</h2>
+        
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="#" class="category-card" style="border-color: {{ category.color }}">
+                <span class="category-icon">{{ category.icon }}</span>
+                <h3>{{ category.name }}</h3>
+                <p>{{ category.description|truncatewords:10 }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

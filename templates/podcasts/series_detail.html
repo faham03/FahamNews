@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ series.title }} - FahamNEWS Podcasts{% endblock %}
+
+{% block content %}
+<!-- HEADER SÉRIE -->
+<section class="podcast-series-header">
+    <div class="container">
+        <div class="series-header-content">
+            <!-- Cover -->
+            <div class="series-cover-large">
+                {% if series.cover_image %}
+                <img src="{{ series.cover_image.url }}" alt="{{ series.title }}">
+                {% endif %}
+            </div>
+
+            <!-- Infos -->
+            <div class="series-header-info">
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb">
+                    <a href="{% url 'home' %}">Accueil</a>
+                    <span>→</span>
+                    <a href="{% url 'blog:podcast_list' %}">Podcasts</a>
+                    <span>→</span>
+                    <span>{{ series.title }}</span>
+                </nav>
+
+                <h1 class="series-title">{{ series.title }}</h1>
+
+                <!-- Podcaster -->
+                <div class="series-podcaster">
+                    <span>Par</span>
+                    <strong>{{ series.podcaster.get_full_name|default:series.podcaster.username }}</strong>
+                </div>
+
+                <!-- Description -->
+                <p class="series-description">{{ series.description }}</p>
+
+                <!-- Stats -->
+                <div class="series-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">{{ series.episode_count }}</span>
+                        <span class="stat-label">Épisode{{ series.episode_count|pluralize }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">{{ series.total_plays }}</span>
+                        <span class="stat-label">Écoute{{ series.total_plays|pluralize }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">⭐ {{ series.average_rating|floatformat:1 }}</span>
+                        <span class="stat-label">Note moyenne</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="series-actions">
+                    <button class="btn btn-primary btn-large">
+                        🔔 S'abonner
+                    </button>
+                    <button class="btn btn-secondary">
+                        ⭐ Noter
+                    </button>
+                    <button class="btn btn-secondary">
+                        📢 Partager
+                    </button>
+                </div>
+
+                <!-- Plateformes -->
+                {% if series.spotify_url or series.itunes_url %}
+                <div class="series-platforms">
+                    <p class="platforms-label">Écouter sur :</p>
+                    {% if series.spotify_url %}
+                    <a href="{{ series.spotify_url }}" target="_blank" class="platform-btn">
+                        🎵 Spotify
+                    </a>
+                    {% endif %}
+                    {% if series.itunes_url %}
+                    <a href="{{ series.itunes_url }}" target="_blank" class="platform-btn">
+                        🎧 Apple Podcasts
+                    </a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LISTE DES ÉPISODES -->
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📻 Tous les épisodes</h2>
+
+        {% if episodes %}
+        <div class="episodes-list">
+            {% for episode in episodes %}
+            <div class="episode-item">
+                <!-- Miniature -->
+                <div class="episode-thumbnail">
+                    {% if episode.thumbnail %}
+                    <img src="{{ episode.thumbnail.url }}" alt="{{ episode.title }}">
+                    {% elif series.cover_image %}
+                    <img src="{{ series.cover_image.url }}" alt="{{ episode.title }}">
+                    {% endif %}
+                    <div class="episode-overlay">
+                        <button class="play-btn-small">▶️</button>
+                    </div>
+                </div>
+
+                <!-- Info -->
+                <div class="episode-info">
+                    <div class="episode-number">
+                        Saison {{ episode.season_number }} • Épisode {{ episode.episode_number }}
+                    </div>
+                    <h3 class="episode-title">
+                        <a href="{% url 'blog:podcast_episode_detail' episode.slug %}">
+                            {{ episode.title }}
+                        </a>
+                    </h3>
+                    <p class="episode-description">{{ episode.description|truncatewords:30 }}</p>
+                    
+                    <div class="episode-meta">
+                        <span>⏱️ {{ episode.get_duration_display }}</span>
+                        <span>📅 {{ episode.published_at|date:"d M Y" }}</span>
+                        <span>🎧 {{ episode.plays }} écoute{{ episode.plays|pluralize }}</span>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="episode-actions">
+                    <a href="{% url 'blog:podcast_episode_detail' episode.slug %}" class="btn btn-primary">
+                        Écouter
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="no-content">Aucun épisode publié pour le moment.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

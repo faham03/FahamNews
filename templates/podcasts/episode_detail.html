@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ episode.title }} - {{ episode.series.title }} - FahamNEWS{% endblock %}
+
+{% block content %}
+<!-- HEADER ÉPISODE -->
+<section class="episode-header">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="{% url 'home' %}">Accueil</a>
+            <span>→</span>
+            <a href="{% url 'blog:podcast_list' %}">Podcasts</a>
+            <span>→</span>
+            <a href="{% url 'blog:podcast_series_detail' episode.series.slug %}">{{ episode.series.title }}</a>
+            <span>→</span>
+            <span>Épisode {{ episode.episode_number }}</span>
+        </nav>
+
+        <div class="episode-header-content">
+            <!-- Cover -->
+            <div class="episode-cover">
+                {% if episode.thumbnail %}
+                <img src="{{ episode.thumbnail.url }}" alt="{{ episode.title }}">
+                {% elif episode.series.cover_image %}
+                <img src="{{ episode.series.cover_image.url }}" alt="{{ episode.title }}">
+                {% endif %}
+            </div>
+
+            <!-- Infos -->
+            <div class="episode-header-info">
+                <!-- Série -->
+                <div class="episode-series-link">
+                    <a href="{% url 'blog:podcast_series_detail' episode.series.slug %}">
+                        ← Retour à {{ episode.series.title }}
+                    </a>
+                </div>
+
+                <!-- Numéro -->
+                <div class="episode-number-display">
+                    Saison {{ episode.season_number }} • Épisode {{ episode.episode_number }}
+                </div>
+
+                <!-- Titre -->
+                <h1 class="episode-title-main">{{ episode.title }}</h1>
+
+                <!-- Meta -->
+                <div class="episode-meta-header">
+                    <span>📅 {{ episode.published_at|date:"d M Y" }}</span>
+                    <span>⏱️ {{ episode.get_duration_display }}</span>
+                    <span>🎧 {{ episode.plays }} écoute{{ episode.plays|pluralize }}</span>
+                    <span>❤️ {{ episode.likes }} j'aime</span>
+                </div>
+
+                <!-- Description -->
+                <p class="episode-description-main">{{ episode.description }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LECTEUR AUDIO/VIDÉO -->
+<section class="player-section">
+    <div class="container">
+        <div class="player-container">
+            {% if episode.video_external_url %}
+            <!-- Vidéo externe (YouTube, etc.) -->
+            <div class="video-player">
+                <h3>📹 Regarder l'épisode</h3>
+                {% if 'youtube.com' in episode.video_external_url or 'youtu.be' in episode.video_external_url %}
+                <div class="youtube-embed">
+                    <iframe 
+                        src="https://www.youtube.com/embed/{{ episode.video_external_url|slice:'-11:' }}" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+                {% else %}
+                <a href="{{ episode.video_external_url }}" target="_blank" class="btn btn-primary btn-large">
+                    🎥 Regarder sur la plateforme
+                </a>
+                {% endif %}
+            </div>
+            {% elif episode.video_file %}
+            <!-- Vidéo uploadée -->
+            <div class="video-player">
+                <h3>📹 Regarder l'épisode</h3>
+                <video controls class="custom-video-player">
+                    <source src="{{ episode.video_file.url }}" type="video/mp4">
+                    Votre navigateur ne supporte pas la lecture vidéo.
+                </video>
+            </div>
+            {% elif episode.audio_file %}
+            <!-- Lecteur audio -->
+            <div class="audio-player">
+                <h3>🎧 Écouter l'épisode</h3>
+                <audio controls class="custom-audio-player" id="audioPlayer">
+                    <source src="{{ episode.audio_file.url }}" type="audio/mpeg">
+                    Votre navigateur ne supporte pas la lecture audio.
+                </audio>
+
+                <!-- Contrôles personnalisés -->
+                <div class="player-controls">
+                    <button class="control-btn" id="playPauseBtn">▶️</button>
+                    <button class="control-btn" id="rewind10">↶ 10s</button>
+                    <button class="control-btn" id="forward30">30s ↷</button>
+                    <div class="speed-control">
+                        <label>Vitesse:</label>
+                        <select id="speedControl">
+                            <option value="0.5">0.5x</option>
+                            <option value="0.75">0.75x</option>
+                            <option value="1" selected>1x</option>
+                            <option value="1.25">1.25x</option>
+                            <option value="1.5">1.5x</option>
+                            <option value="2">2x</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Barre de progression -->
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="time-display">
+                        <span id="currentTime">00:00</span>
+                        <span id="totalTime">{{ episode.get_duration_display }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-media">
+                <p>⚠️ Aucun fichier média disponible pour cet épisode.</p>
+            </div>
+            {% endif %}
+
+            <!-- Boutons d'action -->
+            <div class="player-actions">
+                <button class="action-btn">❤️ J'aime</button>
+                <button class="action-btn">⭐ Ajouter aux favoris</button>
+                <button class="action-btn">📢 Partager</button>
+                <button class="action-btn">💬 Commenter</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CHAPITRES -->
+{% if chapters %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">📑 Chapitres</h2>
+        <div class="chapters-list">
+            {% for chapter in chapters %}
+            <div class="chapter-item" data-time="{{ chapter.start_time }}">
+                <div class="chapter-time">{{ chapter.get_time_display }}</div>
+                <div class="chapter-info">
+                    <h4>{{ chapter.title }}</h4>
+                </div>
+                <button class="chapter-play-btn" onclick="seekTo({{ chapter.start_time }})">
+                    ▶️ Écouter
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- SHOW NOTES -->
+{% if episode.show_notes %}
+<section class="section section-alt">
+    <div class="container container-narrow">
+        <h2 class="section-title">📝 Notes de l'épisode</h2>
+        <div class="show-notes">
+            {{ episode.show_notes|linebreaks }}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- TRANSCRIPTION -->
+{% if episode.transcript %}
+<section class="section">
+    <div class="container container-narrow">
+        <div class="transcript-header">
+            <h2 class="section-title">📄 Transcription</h2>
+            <button class="btn btn-secondary" id="toggleTranscript">
+                Afficher la transcription
+            </button>
+        </div>
+        <div class="transcript-content" id="transcriptContent" style="display: none;">
+            {{ episode.transcript.content|linebreaks }}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- NAVIGATION ÉPISODES -->
+<section class="section section-alt">
+    <div class="container">
+        <h2 class="section-title">🎧 Autres épisodes</h2>
+        <div class="episode-navigation">
+            {% with prev_episode=episode.series.episodes.filter(episode_number__lt=episode.episode_number).first %}
+            {% if prev_episode %}
+            <a href="{% url 'blog:podcast_episode_detail' prev_episode.slug %}" class="nav-episode prev-episode">
+                <span class="nav-label">← Épisode précédent</span>
+                <h4>EP{{ prev_episode.episode_number }}: {{ prev_episode.title|truncatewords:8 }}</h4>
+            </a>
+            {% else %}
+            <div class="nav-episode-empty"></div>
+            {% endif %}
+            {% endwith %}
+
+            <a href="{% url 'blog:podcast_series_detail' episode.series.slug %}" class="nav-series">
+                <span class="nav-label">Tous les épisodes</span>
+                <h4>{{ episode.series.title }}</h4>
+            </a>
+
+            {% with next_episode=episode.series.episodes.filter(episode_number__gt=episode.episode_number).last %}
+            {% if next_episode %}
+            <a href="{% url 'blog:podcast_episode_detail' next_episode.slug %}" class="nav-episode next-episode">
+                <span class="nav-label">Épisode suivant →</span>
+                <h4>EP{{ next_episode.episode_number }}: {{ next_episode.title|truncatewords:8 }}</h4>
+            </a>
+            {% else %}
+            <div class="nav-episode-empty"></div>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+</section>
+
+<!-- COMMENTAIRES -->
+<section class="section">
+    <div class="container container-narrow">
+        <h2 class="section-title">💬 Commentaires ({{ episode.comments.count }})</h2>
+        
+        <!-- Formulaire commentaire -->
+        <div class="comment-form">
+            <h3>Laissez un commentaire</h3>
+            <textarea placeholder="Votre commentaire..." rows="4"></textarea>
+            <button class="btn btn-primary">Publier</button>
+        </div>
+
+        <!-- Liste des commentaires -->
+        <div class="comments-list">
+            {% for comment in episode.comments.filter is_approved=True %}
+            <div class="comment-item">
+                <div class="comment-header">
+                    <strong>{{ comment.user.username }}</strong>
+                    {% if comment.timestamp %}
+                    <span class="comment-timestamp">à {{ comment.get_timestamp_display }}</span>
+                    {% endif %}
+                    <span class="comment-date">{{ comment.created_at|date:"d M Y" }}</span>
+                </div>
+                <p class="comment-content">{{ comment.content }}</p>
+                <div class="comment-actions">
+                    <button class="comment-like">👍 {{ comment.likes }}</button>
+                    <button class="comment-reply">Répondre</button>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-content">Soyez le premier à commenter cet épisode !</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Lecteur audio personnalisé
+document.addEventListener('DOMContentLoaded', function() {
+    const audio = document.getElementById('audioPlayer');
+    
+    if (audio) {
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const rewindBtn = document.getElementById('rewind10');
+        const forwardBtn = document.getElementById('forward30');
+        const speedControl = document.getElementById('speedControl');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const currentTimeDisplay = document.getElementById('currentTime');
+
+        // Play/Pause
+        playPauseBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playPauseBtn.textContent = '⏸️';
+            } else {
+                audio.pause();
+                playPauseBtn.textContent = '▶️';
+            }
+        });
+
+        // Rewind 10s
+        rewindBtn.addEventListener('click', () => {
+            audio.currentTime = Math.max(0, audio.currentTime - 10);
+        });
+
+        // Forward 30s
+        forwardBtn.addEventListener('click', () => {
+            audio.currentTime = Math.min(audio.duration, audio.currentTime + 30);
+        });
+
+        // Vitesse
+        speedControl.addEventListener('change', (e) => {
+            audio.playbackRate = parseFloat(e.target.value);
+        });
+
+        // Progression
+        audio.addEventListener('timeupdate', () => {
+            const progress = (audio.currentTime / audio.duration) * 100;
+            progressFill.style.width = progress + '%';
+            
+            const minutes = Math.floor(audio.currentTime / 60);
+            const seconds = Math.floor(audio.currentTime % 60);
+            currentTimeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        });
+
+        // Clic sur la barre de progression
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        });
+    }
+});
+
+// Fonction pour sauter à un chapitre
+function seekTo(seconds) {
+    const audio = document.getElementById('audioPlayer');
+    if (audio) {
+        audio.currentTime = seconds;
+        audio.play();
+    }
+}
+
+// Toggle transcription
+const toggleBtn = document.getElementById('toggleTranscript');
+const transcriptContent = document.getElementById('transcriptContent');
+
+if (toggleBtn && transcriptContent) {
+    toggleBtn.addEventListener('click', () => {
+        if (transcriptContent.style.display === 'none') {
+            transcriptContent.style.display = 'block';
+            toggleBtn.textContent = 'Masquer la transcription';
+        } else {
+            transcriptContent.style.display = 'none';
+            toggleBtn.textContent = 'Afficher la transcription';
+        }
+    });
+}
+</script>
+{% endblock %}

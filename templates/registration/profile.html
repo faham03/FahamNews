@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Profil - FahamNEWS{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">👤 Mon Profil</h1>
+        <p class="page-subtitle">Bienvenue, {{ user.get_full_name|default:user.username }} !</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="profile-grid">
+            <!-- Carte Profil -->
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+                    {% else %}
+                    <div class="avatar-placeholder">
+                        {{ user.username|first|upper }}
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <h2>{{ user.get_full_name|default:user.username }}</h2>
+                <p class="profile-role">{{ user.get_role_display }}</p>
+                
+                <div class="profile-points">
+                    <span class="points-badge">🏆 {{ user.points }} points</span>
+                </div>
+                
+                <div class="profile-info">
+                    <p>📧 {{ user.email }}</p>
+                    <p>📅 Membre depuis {{ user.date_joined|date:"M Y" }}</p>
+                    {% if user.bio %}
+                    <p class="profile-bio">{{ user.bio }}</p>
+                    {% endif %}
+                </div>
+                
+                <div class="profile-actions">
+                    <a href="{% url 'profile_edit' %}" class="btn btn-primary">
+                        ✏️ Modifier mon profil
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-secondary">
+                        🚪 Déconnexion
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="stats-container">
+                <h3>📊 Mes Statistiques</h3>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ articles_read }}</div>
+                        <div class="stat-label">Articles lus</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🎧</div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ podcasts_listened }}</div>
+                        <div class="stat-label">Podcasts écoutés</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ comments_count }}</div>
+                        <div class="stat-label">Commentaires</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-content">
+                        <div class="stat-value">{{ favorites_count }}</div>
+                        <div class="stat-label">Favoris</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="quick-actions">
+                <h3>⚡ Actions Rapides</h3>
+                
+                <a href="{% url 'blog:favorites' %}" class="action-btn">
+                    <span class="action-icon">⭐</span>
+                    <span>Mes favoris</span>
+                    <span class="action-badge">{{ favorites_count }}</span>
+                </a>
+                
+                <a href="{% url 'reading_history' %}" class="action-btn">
+                    <span class="action-icon">📚</span>
+                    <span>Historique de lecture</span>
+                </a>
+                
+                <a href="{% url 'blog:podcast_list' %}" class="action-btn">
+                    <span class="action-icon">🎙️</span>
+                    <span>Mes abonnements podcasts</span>
+                </a>
+                
+                <a href="{% url 'newsletter_manage' %}" class="action-btn">
+                    <span class="action-icon">📧</span>
+                    <span>Gérer ma newsletter</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

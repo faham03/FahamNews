@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Devenir podcaster - FahamNEWS{% endblock %}
+{% block content %}
+<section class="page-header podcast-header">
+    <div class="container">
+        <h1 class="page-title">🎙️ Devenir Podcaster</h1>
+        <p class="page-subtitle">Lancez votre podcast avec FahamNEWS</p>
+    </div>
+</section>
+<section class="section">
+    <div class="container container-narrow">
+        <div class="content-page">
+            <h2>Pourquoi podcaster avec nous ?</h2>
+            <ul>
+                <li>🎧 Plateforme dédiée avec lecteur intégré</li>
+                <li>📈 Statistiques détaillées</li>
+                <li>🎨 Support technique et éditorial</li>
+                <li>🌍 Audience engagée</li>
+            </ul>
+            <p style="margin-top: 2rem;">
+                <a href="{% url 'contact' %}" class="btn btn-primary btn-large">
+                    Proposer ma série
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

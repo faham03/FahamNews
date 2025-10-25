@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connexion - FahamNEWS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<style>
+    .auth-container {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        padding: var(--space-2xl) 0;
+    }
+    
+    .auth-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: var(--space-3xl);
+        box-shadow: var(--shadow-xl);
+        width: 100%;
+        max-width: 450px;
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: var(--space-2xl);
+    }
+    
+    .auth-header h1 {
+        font-size: 2rem;
+        color: var(--text-primary);
+        margin-bottom: var(--space-sm);
+    }
+    
+    .form-group {
+        margin-bottom: var(--space-lg);
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: var(--space-sm);
+        font-weight: 600;
+    }
+    
+    .form-input {
+        width: 100%;
+        padding: var(--space-md);
+        border: 2px solid #e5e7eb;
+        border-radius: var(--radius-md);
+        font-size: 1rem;
+    }
+    
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+    }
+    
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: var(--space-sm);
+    }
+    
+    .auth-footer {
+        text-align: center;
+        margin-top: var(--space-xl);
+    }
+    
+    .forgot-password {
+        text-align: right;
+        margin-top: var(--space-sm);
+    }
+    
+    .forgot-password a {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>Bon retour ! 👋</h1>
+            <p>Connectez-vous à votre compte FahamNEWS</p>
+        </div>
+
+        {% if messages %}
+        <div style="margin-bottom: var(--space-lg);">
+            {% for message in messages %}
+            <div style="padding: var(--space-md); background: {% if message.tags == 'error' %}#fee2e2{% else %}#d1fae5{% endif %}; border-radius: var(--radius-md); margin-bottom: var(--space-sm);">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="username">Email ou nom d'utilisateur</label>
+                <input 
+                    type="text" 
+                    name="username" 
+                    id="username"
+                    class="form-input"
+                    placeholder="votre@email.com"
+                    required
+                    autofocus
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    id="password"
+                    class="form-input"
+                    placeholder="••••••••"
+                    required
+                >
+                <div class="forgot-password">
+                    <a href="{% url 'password_reset' %}">Mot de passe oublié ?</a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" name="remember_me" id="remember_me">
+                    <label for="remember_me" style="font-weight: normal; margin-bottom: 0;">
+                        Se souvenir de moi
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.125rem; padding: var(--space-md);">
+                🔓 Se connecter
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Pas encore de compte ? <a href="{% url 'register' %}"><strong>S'inscrire</strong></a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

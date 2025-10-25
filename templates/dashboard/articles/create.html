@@ -1,0 +1,159 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Nouvel Article{% endblock %}
+{% block page_title %}✍️ Créer un nouvel article{% endblock %}
+
+{% block content %}
+<div class="dashboard-form">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Informations principales -->
+        <div class="form-section">
+            <h3>📋 Informations principales</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="title">Titre de l'article *</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="form-control" 
+                    placeholder="Ex: L'innovation technologique en Afrique"
+                    required
+                    maxlength="200"
+                >
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group-dashboard">
+                    <label for="category">Catégorie *</label>
+                    <select id="category" name="category" class="form-control" required>
+                        <option value="">Choisir une catégorie...</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.icon }} {{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-dashboard">
+                    <label for="status">Statut *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="draft">✎ Brouillon</option>
+                        <option value="pending">⏳ En attente de révision</option>
+                        <option value="published">✓ Publier immédiatement</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="excerpt">Résumé / Extrait</label>
+                <textarea 
+                    id="excerpt" 
+                    name="excerpt" 
+                    class="form-control" 
+                    rows="3"
+                    placeholder="Un court résumé de l'article (optionnel, sinon généré automatiquement)"
+                ></textarea>
+            </div>
+        </div>
+        
+        <!-- Contenu -->
+        <div class="form-section">
+            <h3>📝 Contenu de l'article</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="content">Contenu *</label>
+                <textarea 
+                    id="content" 
+                    name="content" 
+                    class="form-control" 
+                    rows="20"
+                    placeholder="Rédigez le contenu de votre article ici..."
+                    required
+                ></textarea>
+                <small style="color: #64748b;">Vous pouvez utiliser Markdown pour la mise en forme</small>
+            </div>
+        </div>
+        
+        <!-- Médias -->
+        <div class="form-section">
+            <h3>🖼️ Image mise en avant</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="featured_image">Image (recommandé 1200x630px)</label>
+                <input 
+                    type="file" 
+                    id="featured_image" 
+                    name="featured_image" 
+                    class="form-control" 
+                    accept="image/*"
+                >
+            </div>
+        </div>
+        
+        <!-- Métadonnées -->
+        <div class="form-section">
+            <h3>🏷️ Métadonnées</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="tags">Tags (séparés par des virgules)</label>
+                <input 
+                    type="text" 
+                    id="tags" 
+                    name="tags" 
+                    class="form-control" 
+                    placeholder="Ex: innovation, technologie, afrique, startup"
+                >
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="is_featured" style="width: auto;">
+                    <span>⭐ Épingler cet article (article à la une)</span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- Boutons d'action -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+            <a href="{% url 'dashboard:articles_list' %}" class="btn btn-secondary">
+                Annuler
+            </a>
+            <button type="submit" class="btn btn-primary">
+                ✓ Créer l'article
+            </button>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+// Auto-générer le slug à partir du titre
+document.getElementById('title').addEventListener('input', function(e) {
+    // Optionnel: ajouter une prévisualisation du slug
+});
+
+// Compteur de caractères pour le contenu
+const contentArea = document.getElementById('content');
+if (contentArea) {
+    const counter = document.createElement('div');
+    counter.style.textAlign = 'right';
+    counter.style.fontSize = '0.875rem';
+    counter.style.color = '#64748b';
+    counter.style.marginTop = '0.5rem';
+    contentArea.parentNode.appendChild(counter);
+    
+    function updateCounter() {
+        const length = contentArea.value.length;
+        const words = contentArea.value.trim().split(/\s+/).length;
+        const readingTime = Math.ceil(words / 200);
+        counter.textContent = `${length} caractères • ${words} mots • ~${readingTime} min de lecture`;
+    }
+    
+    contentArea.addEventListener('input', updateCounter);
+    updateCounter();
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}À propos - FahamNEWS{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">📖 Notre Histoire</h1>
+        <p class="page-subtitle">FahamNEWS, une initiative de Faham Group</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container container-narrow">
+        <div class="content-page">
+            <h2>Qui sommes-nous ?</h2>
+            <p>
+                FahamNEWS est né de la vision de <strong>Faham Group</strong> : créer un espace où 
+                l'innovation africaine, la culture et les découvertes trouvent leur voix.
+            </p>
+
+            <h2>Notre Mission</h2>
+            <p>
+                Nous croyons en la puissance des histoires pour inspirer, éduquer et connecter. 
+                Notre mission est de mettre en lumière les talents, les innovations et les 
+                initiatives qui façonnent l'avenir de l'Afrique et du monde.
+            </p>
+
+            <h2>Nos Valeurs</h2>
+            <ul>
+                <li><strong>Authenticité</strong> : Des histoires vraies, des voix authentiques</li>
+                <li><strong>Innovation</strong> : Toujours à la pointe de la technologie</li>
+                <li><strong>Diversité</strong> : Célébrer toutes les cultures et perspectives</li>
+                <li><strong>Excellence</strong> : Un contenu de qualité, toujours</li>
+            </ul>
+
+            <h2>Rejoignez-nous</h2>
+            <p>
+                Que vous soyez rédacteur, podcaster ou simple lecteur, vous faites partie 
+                de la famille FahamNEWS. Ensemble, racontons l'Afrique qui bouge !
+            </p>
+
+            <div class="cta-buttons">
+                <a href="{% url 'become_writer' %}" class="btn btn-primary">
+                    Devenir rédacteur
+                </a>
+                <a href="{% url 'become_podcaster' %}" class="btn btn-secondary">
+                    Devenir podcaster
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

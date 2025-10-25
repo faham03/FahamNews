@@ -1,0 +1,69 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Statistiques{% endblock %}
+{% block page_title %}📈 Statistiques avancées{% endblock %}
+
+{% block content %}
+<!-- Stats Globales -->
+<div class="dashboard-grid">
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.total_users }}</div>
+                <div class="stat-card-label">Utilisateurs</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #2563eb, #3b82f6);">
+                👥
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.total_articles }}</div>
+                <div class="stat-card-label">Articles</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #8b5cf6, #a855f7);">
+                📝
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.total_podcasts }}</div>
+                <div class="stat-card-label">Podcasts</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                🎙️
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-header">
+            <div>
+                <div class="stat-card-value">{{ stats.total_views }}</div>
+                <div class="stat-card-label">Vues totales</div>
+            </div>
+            <div class="stat-card-icon" style="background: linear-gradient(135deg, #10b981, #059669);">
+                👁️
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graphique (placeholder) -->
+<div style="margin-top: 2rem;">
+    <div class="dashboard-table-container">
+        <div style="padding: 3rem; text-align: center;">
+            <h3>📊 Graphiques détaillés</h3>
+            <p style="color: #64748b; margin-top: 1rem;">
+                Les graphiques interactifs seront ajoutés prochainement.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

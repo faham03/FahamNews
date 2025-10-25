@@ -1,0 +1,189 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Modifier: {{ article.title }}{% endblock %}
+{% block page_title %}✏️ Modifier l'article{% endblock %}
+
+{% block content %}
+<div class="dashboard-form">
+    <!-- Boutons d'action en haut -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid #e5e7eb;">
+        <div>
+            <h2 style="margin: 0; color: #1e293b;">{{ article.title|truncatewords:10 }}</h2>
+            <p style="margin: 0.5rem 0 0 0; color: #64748b; font-size: 0.875rem;">
+                Créé le {{ article.created_at|date:"d M Y" }} • {{ article.views }} vues
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'blog:article_detail' article.slug %}" 
+               class="btn btn-secondary" 
+               target="_blank">
+                👁️ Prévisualiser
+            </a>
+            <form method="POST" 
+                  action="{% url 'dashboard:article_delete' article.id %}" 
+                  style="display: inline;"
+                  onsubmit="return confirm('⚠️ Êtes-vous sûr de vouloir supprimer cet article ? Cette action est irréversible.');">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="background: #ef4444; color: white;">
+                    🗑️ Supprimer
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Informations principales -->
+        <div class="form-section">
+            <h3>📋 Informations principales</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="title">Titre de l'article *</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="form-control" 
+                    value="{{ article.title }}"
+                    required
+                    maxlength="200"
+                >
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group-dashboard">
+                    <label for="category">Catégorie *</label>
+                    <select id="category" name="category" class="form-control" required>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}" {% if category.id == article.category.id %}selected{% endif %}>
+                            {{ category.icon }} {{ category.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group-dashboard">
+                    <label for="status">Statut *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="draft" {% if article.status == 'draft' %}selected{% endif %}>✎ Brouillon</option>
+                        <option value="pending" {% if article.status == 'pending' %}selected{% endif %}>⏳ En attente</option>
+                        <option value="published" {% if article.status == 'published' %}selected{% endif %}>✓ Publié</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="excerpt">Résumé / Extrait</label>
+                <textarea 
+                    id="excerpt" 
+                    name="excerpt" 
+                    class="form-control" 
+                    rows="3"
+                >{{ article.excerpt }}</textarea>
+            </div>
+        </div>
+        
+        <!-- Contenu -->
+        <div class="form-section">
+            <h3>📝 Contenu de l'article</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="content">Contenu *</label>
+                <textarea 
+                    id="content" 
+                    name="content" 
+                    class="form-control" 
+                    rows="20"
+                    required
+                >{{ article.content }}</textarea>
+            </div>
+        </div>
+        
+        <!-- Médias -->
+        <div class="form-section">
+            <h3>🖼️ Image mise en avant</h3>
+            
+            {% if article.featured_image %}
+            <div style="margin-bottom: 1rem;">
+                <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem;">Image actuelle:</p>
+                <img src="{{ article.featured_image.url }}" 
+                     alt="{{ article.title }}" 
+                     style="max-width: 400px; border-radius: 0.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+            </div>
+            {% endif %}
+            
+            <div class="form-group-dashboard">
+                <label for="featured_image">
+                    {% if article.featured_image %}Changer l'image{% else %}Ajouter une image{% endif %}
+                </label>
+                <input 
+                    type="file" 
+                    id="featured_image" 
+                    name="featured_image" 
+                    class="form-control" 
+                    accept="image/*"
+                >
+            </div>
+        </div>
+        
+        <!-- Métadonnées -->
+        <div class="form-section">
+            <h3>🏷️ Métadonnées</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="tags">Tags (séparés par des virgules)</label>
+                <input 
+                    type="text" 
+                    id="tags" 
+                    name="tags" 
+                    class="form-control" 
+                    value="{{ article.tags }}"
+                >
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="is_featured" style="width: auto;" {% if article.is_featured %}checked{% endif %}>
+                    <span>⭐ Épingler cet article (article à la une)</span>
+                </label>
+            </div>
+        </div>
+        
+        <!-- Boutons d'action -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+            <a href="{% url 'dashboard:articles_list' %}" class="btn btn-secondary">
+                Annuler
+            </a>
+            <button type="submit" class="btn btn-primary">
+                ✓ Enregistrer les modifications
+            </button>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+// Compteur de caractères
+const contentArea = document.getElementById('content');
+if (contentArea) {
+    const counter = document.createElement('div');
+    counter.style.textAlign = 'right';
+    counter.style.fontSize = '0.875rem';
+    counter.style.color = '#64748b';
+    counter.style.marginTop = '0.5rem';
+    contentArea.parentNode.appendChild(counter);
+    
+    function updateCounter() {
+        const length = contentArea.value.length;
+        const words = contentArea.value.trim().split(/\s+/).length;
+        const readingTime = Math.ceil(words / 200);
+        counter.textContent = `${length} caractères • ${words} mots • ~${readingTime} min de lecture`;
+    }
+    
+    contentArea.addEventListener('input', updateCounter);
+    updateCounter();
+}
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- SEO -->
+    <title>{% block title %}FahamNEWS - Votre Magazine Africain{% endblock %}</title>
+    <meta name="description" content="{% block description %}FahamNEWS by Faham Group : Articles, podcasts, découvertes et actualités d'Afrique et du monde{% endblock %}">
+    
+    <!-- CSS -->
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <!-- Logo -->
+                <div class="logo">
+                    <a href="{% url 'home' %}">
+                        <h1>FahamNEWS</h1>
+                        <span class="tagline">By Faham Group</span>
+                    </a>
+                </div>
+
+                <!-- Menu Hamburger (Mobile) -->
+                <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <!-- Navigation -->
+            
+                <nav class="nav" id="mainNav">
+                    <ul class="nav-list">
+                        <li><a href="{% url 'home' %}" class="nav-link">Accueil</a></li>
+                        <li><a href="{% url 'blog:article_list' %}" class="nav-link">Articles</a></li>
+                        <li><a href="{% url 'blog:podcast_list' %}" class="nav-link">Podcasts</a></li>
+                        {% if user.is_authenticated and user.is_staff %}
+                        <li><a href="/admin/" class="nav-link" target="_blank">🔧 Admin</a></li>
+                        {% endif %}
+                       <li class="dropdown">
+                            <a href="#" class="nav-link">Catégories ▾</a>
+                            <ul class="dropdown-menu">
+                                {% for category in categories %}
+                                <li><a href="{% url 'blog:category_articles' category.slug %}">{{ category.icon }} {{ category.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                        <li><a href="{% url 'about' %}" class="nav-link">À propos</a></li>
+                        <li><a href="{% url 'contact' %}" class="nav-link">Contact</a></li>
+                    </ul>
+
+                                    <!-- Boutons d'action -->
+                    <div class="nav-actions">
+                        <form method="GET" action="{% url 'search' %}" class="search-form-header">
+                            <input 
+                                type="text" 
+                                name="q" 
+                                placeholder="Rechercher..." 
+                                class="search-input-header"
+                                id="searchInput"
+                            >
+                            <button type="submit" class="btn-search" aria-label="Rechercher">
+                                <span>🔍</span>
+                            </button>
+                        </form>
+                        
+                        {% if user.is_authenticated %}
+                        <!-- Menu Utilisateur Connecté -->
+                        <div class="user-dropdown">
+                            <div class="user-dropdown-toggle">
+                                <div class="user-avatar-small">
+                                    {% if user.avatar %}
+                                    <img src="{{ user.avatar.url }}" alt="{{ user.username }}">
+                                    {% else %}
+                                    <div class="user-avatar-placeholder">
+                                        {{ user.username|first|upper }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <span>{{ user.username }}</span>
+                                <span>▾</span>
+                            </div>
+                            
+                            <div class="user-dropdown-menu">
+                                <div class="user-dropdown-header">
+                                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                                    <small>{{ user.email }}</small>
+                                    <div style="margin-top: 0.5rem;">
+                                        <span style="background: var(--accent-color); color: white; padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700;">
+                                            🏆 {{ user.points }} points
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <ul>
+                                    <li><a href="{% url 'profile' %}">👤 Mon Profil</a></li>
+                                    <li><a href="{% url 'blog:favorites' %}">⭐ Mes Favoris</a></li>
+                                    <li><a href="{% url 'reading_history' %}">📚 Historique</a></li>
+                                    <li><a href="{% url 'profile_edit' %}">⚙️ Paramètres</a></li>
+                                    <div class="user-dropdown-divider"></div>
+                                    <li><a href="{% url 'logout' %}" style="color: var(--danger-color);">🚪 Déconnexion</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        {% else %}
+                        <!-- Boutons pour visiteurs -->
+                        <a href="{% url 'login' %}" class="btn btn-secondary">Connexion</a>
+                        <a href="{% url 'register' %}" class="btn btn-primary">Inscription</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Le contenu de chaque page ira ici -->
+        {% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-content">
+            <!-- Info FahamNEWS -->
+            <div class="footer-section">
+                <h3>FahamNEWS</h3>
+                <p class="footer-company">Une initiative de <strong>Faham Group</strong></p>
+                <p>Votre magazine africain pour l'innovation, la culture et les découvertes.</p>
+                
+                <!-- Réseaux sociaux -->
+                <div class="social-links">
+                    <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">📘</a>
+                    <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">🐦</a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+                    <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">📺</a>
+                    <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok">🎵</a>
+                </div>
+            </div>
+
+            <!-- Liens rapides -->
+            <div class="footer-section">
+                <h4>Contenu</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'blog:article_list' %}">Tous les articles</a></li>
+                    <li><a href="{% url 'blog:podcast_list' %}">Podcasts</a></li>
+                    <li><a href="{% url 'search' %}">Recherche</a></li>
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'blog:favorites' %}">Mes favoris</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- À propos -->
+            <div class="footer-section">
+                <h4>FahamNEWS</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'about' %}">Notre histoire</a></li>
+                    <li><a href="{% url 'team' %}">L'équipe</a></li>
+                    <li><a href="{% url 'become_writer' %}">Devenir rédacteur</a></li>
+                    <li><a href="{% url 'become_podcaster' %}">Devenir podcaster</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter -->
+            <div class="footer-section">
+                <h4>📧 Newsletter</h4>
+                <p>Recevez nos derniers articles</p>
+                <form method="POST" action="{% url 'newsletter_subscribe' %}" class="newsletter-form">
+                    {% csrf_token %}
+                    <input 
+                        type="email" 
+                        name="email" 
+                        placeholder="Votre email" 
+                        required
+                        class="newsletter-input"
+                    >
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        S'abonner
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="footer-bottom">
+            <p>&copy; 2025 FahamNEWS - Faham Group. Tous droits réservés. Fait avec ❤️ en Afrique</p>
+            <div class="footer-legal">
+                <a href="{% url 'legal' %}">Mentions légales</a>
+                <span>•</span>
+                <a href="{% url 'privacy' %}">Confidentialité</a>
+                <span>•</span>
+                <a href="{% url 'terms' %}">CGU</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <!-- JavaScript -->
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

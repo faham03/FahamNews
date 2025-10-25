@@ -1,0 +1,260 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Nouvel Épisode Podcast{% endblock %}
+{% block page_title %}🎙️ Créer un nouvel épisode de podcast{% endblock %}
+
+{% block content %}
+<div class="dashboard-form">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Série -->
+        <div class="form-section">
+            <h3>📻 Série de podcast</h3>
+            
+            {% if not series %}
+            <div style="background: #fef3c7; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; border-left: 4px solid #f59e0b;">
+                <p style="margin: 0; color: #92400e;">
+                    ⚠️ Vous devez d'abord créer une série de podcast avant de créer un épisode.
+                </p>
+                <a href="{% url 'dashboard:podcast_series_create' %}" class="btn btn-primary" style="margin-top: 1rem;">
+                    ➕ Créer ma première série
+                </a>
+            </div>
+            {% else %}
+            
+            <div class="form-group-dashboard">
+                <label for="series">Série *</label>
+                <select id="series" name="series" class="form-control" required>
+                    <option value="">Choisir une série...</option>
+                    {% for s in series %}
+                    <option value="{{ s.id }}">{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            {% endif %}
+        </div>
+        
+        {% if series %}
+        <!-- Informations de l'épisode -->
+        <div class="form-section">
+            <h3>📋 Informations de l'épisode</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="title">Titre de l'épisode *</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    class="form-control" 
+                    placeholder="Ex: Comment lancer sa startup en Afrique"
+                    required
+                    maxlength="200"
+                >
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group-dashboard">
+                    <label for="episode_number">Numéro d'épisode *</label>
+                    <input 
+                        type="number" 
+                        id="episode_number" 
+                        name="episode_number" 
+                        class="form-control" 
+                        placeholder="1"
+                        min="1"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group-dashboard">
+                    <label for="season_number">Saison</label>
+                    <input 
+                        type="number" 
+                        id="season_number" 
+                        name="season_number" 
+                        class="form-control" 
+                        placeholder="1"
+                        min="1"
+                        value="1"
+                    >
+                </div>
+                
+                <div class="form-group-dashboard">
+                    <label for="status">Statut *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        <option value="draft">✎ Brouillon</option>
+                        <option value="pending">⏳ En attente</option>
+                        <option value="published">✓ Publier</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="description">Description *</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    class="form-control" 
+                    rows="5"
+                    placeholder="Décrivez le contenu de cet épisode..."
+                    required
+                ></textarea>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="show_notes">Notes de l'émission</label>
+                <textarea 
+                    id="show_notes" 
+                    name="show_notes" 
+                    class="form-control" 
+                    rows="8"
+                    placeholder="Liens, références, timestamps, notes complémentaires..."
+                ></textarea>
+            </div>
+        </div>
+        
+        <!-- Fichiers média -->
+        <div class="form-section">
+            <h3>🎵 Fichiers audio/vidéo</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="audio_file">Fichier audio * (MP3, WAV, M4A)</label>
+                <input 
+                    type="file" 
+                    id="audio_file" 
+                    name="audio_file" 
+                    class="form-control" 
+                    accept="audio/*"
+                    required
+                >
+                <small style="color: #64748b;">Taille maximale recommandée : 200 MB</small>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="video_file">Fichier vidéo (optionnel - MP4, MOV, AVI)</label>
+                <input 
+                    type="file" 
+                    id="video_file" 
+                    name="video_file" 
+                    class="form-control" 
+                    accept="video/*"
+                >
+                <small style="color: #64748b;">Si vous préférez héberger sur YouTube/Vimeo, laissez vide</small>
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="video_external_url">OU URL vidéo externe (YouTube, Vimeo)</label>
+                <input 
+                    type="url" 
+                    id="video_external_url" 
+                    name="video_external_url" 
+                    class="form-control" 
+                    placeholder="https://www.youtube.com/watch?v=..."
+                >
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="thumbnail">Image de couverture (recommandé 1400x1400px)</label>
+                <input 
+                    type="file" 
+                    id="thumbnail" 
+                    name="thumbnail" 
+                    class="form-control" 
+                    accept="image/*"
+                >
+            </div>
+        </div>
+        
+        <!-- Métadonnées -->
+        <div class="form-section">
+            <h3>🏷️ Métadonnées & SEO</h3>
+            
+            <div class="form-group-dashboard">
+                <label for="keywords">Mots-clés (séparés par des virgules)</label>
+                <input 
+                    type="text" 
+                    id="keywords" 
+                    name="keywords" 
+                    class="form-control" 
+                    placeholder="startup, entrepreneuriat, afrique, innovation"
+                >
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="meta_title">Titre SEO (optionnel)</label>
+                <input 
+                    type="text" 
+                    id="meta_title" 
+                    name="meta_title" 
+                    class="form-control" 
+                    placeholder="Si vide, utilisera le titre de l'épisode"
+                    maxlength="60"
+                >
+            </div>
+            
+            <div class="form-group-dashboard">
+                <label for="meta_description">Description SEO (optionnel)</label>
+                <textarea 
+                    id="meta_description" 
+                    name="meta_description" 
+                    class="form-control" 
+                    rows="3"
+                    placeholder="Si vide, utilisera la description de l'épisode"
+                    maxlength="160"
+                ></textarea>
+            </div>
+        </div>
+        
+        <!-- Boutons d'action -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+            <a href="{% url 'dashboard:podcasts_list' %}" class="btn btn-secondary">
+                Annuler
+            </a>
+            <button type="submit" class="btn btn-primary">
+                ✓ Créer l'épisode
+            </button>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+// Compteur de caractères pour la description
+const descArea = document.getElementById('description');
+if (descArea) {
+    const counter = document.createElement('div');
+    counter.style.textAlign = 'right';
+    counter.style.fontSize = '0.875rem';
+    counter.style.color = '#64748b';
+    counter.style.marginTop = '0.5rem';
+    descArea.parentNode.appendChild(counter);
+    
+    function updateCounter() {
+        const length = descArea.value.length;
+        counter.textContent = `${length} caractères`;
+    }
+    
+    descArea.addEventListener('input', updateCounter);
+    updateCounter();
+}
+
+// Validation du fichier audio
+const audioInput = document.getElementById('audio_file');
+if (audioInput) {
+    audioInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const maxSize = 200 * 1024 * 1024; // 200 MB
+            if (file.size > maxSize) {
+                alert('⚠️ Le fichier audio est trop volumineux. Maximum : 200 MB');
+                this.value = '';
+            }
+        }
+    });
+}
+</script>
+{% endblock %}
+{% endblock %}

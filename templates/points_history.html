@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Historique de Points - FahamNEWS{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">🏆 Mon Historique de Points</h1>
+        <p class="page-subtitle">Suivez vos gains de points</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="points-dashboard">
+            <!-- Carte Points Totaux -->
+            <div class="points-summary">
+                <div class="points-card-large">
+                    <div class="points-icon">🏆</div>
+                    <div class="points-info">
+                        <div class="points-total">{{ user.points }}</div>
+                        <div class="points-label">Points Totaux</div>
+                    </div>
+                </div>
+                
+                <div class="rank-card">
+                    <div class="rank-badge" style="background: {{ rank.color }};">
+                        {{ rank.rank }}
+                    </div>
+                    {% if rank.next %}
+                    <div class="rank-progress">
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" style="width: {{ progress }}%;"></div>
+                        </div>
+                        <p class="progress-text">{{ rank.next|sub:user.points }} points pour le prochain niveau</p>
+                    </div>
+                    {% else %}
+                    <p style="text-align: center; margin-top: 1rem; color: var(--accent-color);">
+                        ✨ Niveau maximum atteint !
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Historique -->
+            <div class="points-history-list">
+                <h2>📋 Historique</h2>
+                
+                {% if history %}
+                <div class="history-items">
+                    {% for item in history %}
+                    <div class="history-item">
+                        <div class="history-icon">
+                            {% if item.action == 'article_read' %}📖
+                            {% elif item.action == 'podcast_listen' %}🎧
+                            {% elif item.action == 'comment' %}💬
+                            {% elif item.action == 'share' %}📢
+                            {% elif item.action == 'favorite' %}⭐
+                            {% elif item.action == 'daily_login' %}📅
+                            {% elif item.action == 'referral' %}🎁
+                            {% elif item.action == 'signup' %}🎉
+                            {% else %}🏆
+                            {% endif %}
+                        </div>
+                        
+                        <div class="history-content">
+                            <div class="history-title">{{ item.get_action_display }}</div>
+                            {% if item.description %}
+                            <div class="history-description">{{ item.description }}</div>
+                            {% endif %}
+                            <div class="history-date">{{ item.created_at|date:"d M Y à H:i" }}</div>
+                        </div>
+                        
+                        <div class="history-points">
+                            +{{ item.points }} pts
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="no-content">
+                    <p>Aucun historique pour le moment.</p>
+                    <p>Commencez à lire des articles pour gagner des points !</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Comment gagner des points -->
+            <div class="earn-points-guide">
+                <h2>💡 Comment gagner des points ?</h2>
+                
+                <div class="earn-points-grid">
+                    <div class="earn-item">
+                        <div class="earn-icon">📖</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+5 pts</div>
+                            <div class="earn-action">Lire un article complet</div>
+                        </div>
+                    </div>
+                    
+                    <div class="earn-item">
+                        <div class="earn-icon">🎧</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+10 pts</div>
+                            <div class="earn-action">Écouter un podcast complet</div>
+                        </div>
+                    </div>
+                    
+                    <div class="earn-item">
+                        <div class="earn-icon">💬</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+3 pts</div>
+                            <div class="earn-action">Commenter un article</div>
+                        </div>
+                    </div>
+                    
+                    <div class="earn-item">
+                        <div class="earn-icon">📢</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+2 pts</div>
+                            <div class="earn-action">Partager sur réseaux sociaux</div>
+                        </div>
+                    </div>
+                    
+                    <div class="earn-item">
+                        <div class="earn-icon">⭐</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+1 pt</div>
+                            <div class="earn-action">Ajouter aux favoris</div>
+                        </div>
+                    </div>
+                    
+                    <div class="earn-item">
+                        <div class="earn-icon">📅</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+1 pt</div>
+                            <div class="earn-action">Connexion quotidienne</div>
+                        </div>
+                    </div>
+                    
+                    <div class="earn-item">
+                        <div class="earn-icon">🎁</div>
+                        <div class="earn-info">
+                            <div class="earn-points">+25 pts</div>
+                            <div class="earn-action">Parrainer un ami</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

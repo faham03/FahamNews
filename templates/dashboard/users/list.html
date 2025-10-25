@@ -1,0 +1,85 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Utilisateurs{% endblock %}
+{% block page_title %}👥 Gestion des utilisateurs{% endblock %}
+
+{% block content %}
+<!-- Filtres -->
+<div class="dashboard-table-container" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+    <form method="GET" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group-dashboard" style="margin: 0; flex: 1; min-width: 200px;">
+            <label>Recherche</label>
+            <input type="text" name="search" class="form-control" placeholder="Nom, email..." value="{{ search_query }}">
+        </div>
+        
+        <div class="form-group-dashboard" style="margin: 0; min-width: 150px;">
+            <label>Rôle</label>
+            <select name="role" class="form-control">
+                <option value="">Tous</option>
+                <option value="admin" {% if current_role == 'admin' %}selected{% endif %}>Admin</option>
+                <option value="redacteur" {% if current_role == 'redacteur' %}selected{% endif %}>Rédacteur</option>
+                <option value="podcaster" {% if current_role == 'podcaster' %}selected{% endif %}>Podcaster</option>
+                <option value="membre" {% if current_role == 'membre' %}selected{% endif %}>Membre</option>
+            </select>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">🔍 Filtrer</button>
+        <a href="{% url 'dashboard:users_list' %}" class="btn btn-secondary">Réinitialiser</a>
+    </form>
+</div>
+
+<!-- Table Utilisateurs -->
+<div class="dashboard-table-container">
+    <div class="table-header">
+        <h2>👥 Tous les utilisateurs ({{ users.count }})</h2>
+    </div>
+
+    <table class="dashboard-table">
+        <thead>
+            <tr>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Rôle</th>
+                <th>Points</th>
+                <th>Inscription</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user_obj in users %}
+            <tr>
+                <td>
+                    <strong>{{ user_obj.username }}</strong>
+                    {% if user_obj.first_name %}
+                    <br><small style="color: #64748b;">{{ user_obj.get_full_name }}</small>
+                    {% endif %}
+                </td>
+                <td>{{ user_obj.email }}</td>
+                <td>
+                    <span class="status-badge {{ user_obj.role }}">
+                        {{ user_obj.get_role_display }}
+                    </span>
+                </td>
+                <td>🏆 {{ user_obj.points }}</td>
+                <td>{{ user_obj.date_joined|date:"d M Y" }}</td>
+                <td>
+                    {% if user_obj.is_active %}
+                    <span style="color: #10b981;">✓ Actif</span>
+                    {% else %}
+                    <span style="color: #ef4444;">✗ Inactif</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'dashboard:user_edit' user_obj.id %}" 
+                           class="btn-icon" 
+                           title="Modifier">✏️</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
